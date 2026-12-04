@@ -1,0 +1,229 @@
+# =============================================================================
+#  SUPERSTORE PROFIT REVIEW - ENVIRONMENT SETUP GUIDE
+# =============================================================================
+#
+#  Use this file to rebuild the exact environment the analysis was produced in.
+#  It is a readable guide AND a pip requirements file: every line starting
+#  with "#" is ignored by pip, and the pinned packages at the bottom install
+#  the exact versions that were used.
+#
+# -----------------------------------------------------------------------------
+#  1. REFERENCE ENVIRONMENT (what the results were produced on)
+# -----------------------------------------------------------------------------
+#    Operating system : Windows 11 (64-bit)
+#    Python           : 3.14.10 (64-bit, python.org installer)
+#    pip              : 26.3
+#    Key packages     : pandas 2.3.3, numpy 2.5.5, matplotlib 3.11.2,
+#                       jupyterlab 4.6.7, ipykernel 7.4.0, nbconvert 7.17.2
+#    Disk space       : the virtual environment uses about 450 MB
+#                       (JupyterLab and its dependencies are most of it)
+#    Internet access  : needed once, to download packages from PyPI
+#
+#    Use Python 3.14.x. These exact pins were installed and tested
+#    only on Python 3.14.10. Check your version with:
+#        python --version          (Windows: "py -3.14 --version" also works)
+#
+#    IMPORTANT: the project requires pandas 2.x (requirements.txt says
+#    pandas>=2.2,<3). If pandas 3.x is installed system-wide and the notebook
+#    runs outside the virtual environment, it silently uses the wrong pandas.
+#    Always work inside the activated .venv (see step 3 and Troubleshooting).
+#
+# -----------------------------------------------------------------------------
+#  2. PROJECT LAYOUT (run every command from the "pandas" folder)
+# -----------------------------------------------------------------------------
+#    pandas/
+#      assignment.ipynb          analysis notebook (all code and outputs)
+#      data/superstore.csv       source data, 9,994 rows x 21 columns - do not edit
+#      figures/                  the six PNG charts the notebook writes
+#      memo.md                   one-page findings memo
+#      requirements.txt          original dependency ranges from the brief
+#      ENVIRONMENT_SETUP.txt     this file (exact pinned versions)
+#
+# -----------------------------------------------------------------------------
+#  3. SETUP - WINDOWS (PowerShell)
+# -----------------------------------------------------------------------------
+#    cd path\to\pandas
+#    py -3.14 -m venv .venv
+#    .venv\Scripts\Activate.ps1
+#    python -m pip install --upgrade pip
+#    python -m pip install -r ENVIRONMENT_SETUP.txt
+#
+#    If PowerShell refuses to run Activate.ps1 ("running scripts is
+#    disabled"), allow it for the current window only, then activate again:
+#    Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+#
+#    Command Prompt (cmd.exe) users activate with:  .venv\Scripts\activate.bat
+#
+# -----------------------------------------------------------------------------
+#  4. SETUP - macOS / LINUX (Terminal)
+# -----------------------------------------------------------------------------
+#    cd path/to/pandas
+#    python3.14 -m venv .venv
+#    source .venv/bin/activate
+#    python -m pip install --upgrade pip
+#    python -m pip install -r ENVIRONMENT_SETUP.txt
+#
+#    (pywinpty below is Windows-only and is skipped automatically here.)
+#
+# -----------------------------------------------------------------------------
+#  5. CHECK THE INSTALL (with .venv activated)
+# -----------------------------------------------------------------------------
+#    python -c "import sys, pandas, matplotlib; print(sys.executable); print(pandas.__version__, matplotlib.__version__)"
+#
+#    Expected: the path points inside the project's .venv folder and the
+#    versions print as 2.3.3 and 3.11.2.
+#
+# -----------------------------------------------------------------------------
+#  6. OPEN AND RUN THE NOTEBOOK
+# -----------------------------------------------------------------------------
+#    Interactive:
+#        python -m jupyter lab assignment.ipynb
+#        Then in JupyterLab: Kernel > Restart Kernel and Run All Cells.
+#
+#    Headless (re-runs everything and saves outputs into the notebook):
+#        python -m jupyter nbconvert --to notebook --execute --inplace assignment.ipynb
+#
+#    Use "python -m jupyter ..." rather than plain "jupyter ...". This
+#    guarantees Jupyter and the kernel come from the .venv and not from
+#    another Python on the machine.
+#
+#    Cells must run top to bottom. Later cells depend on the data frame and
+#    tables built in earlier ones.
+#
+# -----------------------------------------------------------------------------
+#  7. EXPECTED RESULTS (confirms the environment is producing the same numbers)
+# -----------------------------------------------------------------------------
+#    Rows loaded               : 9,994   (11 rows missing Postal Code, kept)
+#    Total sales               : $2,297,200.86
+#    Total profit              : $286,397.02
+#    Overall margin            : 12.47%
+#    Orders / customers        : 5,009 / 793
+#    Loss-making line items    : 1,871 (18.7%)
+#    Profit lost above 20% off : $-135,376.06
+#
+#    Six charts are written to figures/:
+#      01_monthly_sales_profit.png      04_margin_by_discount_band.png
+#      02_category_sales_profit.png     05_margin_by_region.png
+#      03_subcategory_profit.png        06_shipping_days_by_mode.png
+#
+# -----------------------------------------------------------------------------
+#  8. TROUBLESHOOTING
+# -----------------------------------------------------------------------------
+#  * Column types show "str" instead of "object", or the numbers differ:
+#    the notebook ran on a system-wide pandas 3.x, not the .venv. Close
+#    Jupyter, activate .venv, and relaunch with "python -m jupyter lab".
+#  * Kernel picker in JupyterLab lists several Pythons: choose
+#    "Python 3 (ipykernel)" while JupyterLab itself was started from .venv.
+#    Run "python -m jupyter kernelspec list" and confirm the path is inside .venv.
+#  * "No matching distribution found" during install: your Python is not
+#    3.14.x. Install Python 3.14 and recreate .venv. As an untested fallback
+#    on another Python version, "python -m pip install -r requirements.txt"
+#    installs the brief's version ranges instead of these exact pins.
+#  * FileNotFoundError for data/superstore.csv: Jupyter was not started from
+#    the "pandas" folder. The notebook uses paths relative to that folder.
+#  * A harmless "Proactor event loop" RuntimeWarning may print on Windows
+#    when running nbconvert. It does not affect results.
+#
+# -----------------------------------------------------------------------------
+#  9. EXACT PACKAGE VERSIONS (installed by "pip install -r" on this file)
+# -----------------------------------------------------------------------------
+anyio==4.16.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+arrow==1.4.0
+asttokens==3.0.2
+async-lru==2.4.0
+attrs==26.1.0
+babel==2.19.0
+beautifulsoup4==4.15.0
+bleach==6.4.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+colorama==0.4.6
+comm==0.2.3
+contourpy==1.4.0
+cycler==0.12.1
+debugpy==1.8.22
+defusedxml==0.7.1
+executing==2.3.0
+fastjsonschema==2.22.3
+fonttools==4.69.1
+fqdn==1.6.0
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.21
+ipykernel==7.4.0
+ipython==9.19.1
+ipython_pygments_lexers==1.2.0
+isoduration==20.11.0
+jedi==0.20.1
+Jinja2==3.1.6
+json5==0.17.3
+jsonpointer==3.12
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+jupyter-events==0.12.1
+jupyter-lsp==2.3.1
+jupyter_builder==1.3.1
+jupyter_client==8.10.0
+jupyter_core==5.9.1
+jupyter_server==2.21.1
+jupyter_server_terminals==0.5.4
+jupyterlab==4.6.7
+jupyterlab_pygments==0.3.0
+jupyterlab_server==2.28.1
+kiwisolver==1.5.1
+lark==1.3.1
+MarkupSafe==3.0.4
+matplotlib==3.11.2
+matplotlib-inline==0.2.2
+mistune==3.4.0
+nbclient==0.11.0
+nbconvert==7.17.2
+nbformat==5.11.1
+nest-asyncio2==1.7.4
+notebook_shim==0.2.4
+numpy==2.5.5
+packaging==26.4
+pandas==2.3.3
+pandocfilters==1.5.1
+parso==0.8.7
+pillow==13.0.0
+platformdirs==4.14.9
+prometheus_client==0.26.0
+prompt_toolkit==3.0.53
+psutil==7.2.2
+pure_eval==0.2.4
+pycparser==3.12
+Pygments==2.21.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+python-json-logger==4.2.0
+pytz==2026.6
+pywinpty==3.1.2 ; sys_platform == "win32"
+PyYAML==6.0.4
+pyzmq==27.3.0
+referencing==0.37.0
+requests==2.34.2
+rfc3339-validator==0.1.4
+rfc3986-validator==0.1.1
+rfc3987-syntax==1.1.0
+rpds-py==2026.9.1
+Send2Trash==2.2.0
+six==1.17.0
+soupsieve==4.1.4
+stack-data==0.6.3
+terminado==0.18.1
+tinycss2==1.5.1
+tornado==6.6.2
+traitlets==5.16.1
+typing_extensions==4.16.0
+tzdata==2026.6
+uri-template==1.3.0
+urllib3==2.8.0
+wcwidth==0.9.6
+webcolors==25.10.0
+webencodings==0.6.1
+websocket-client==1.9.2
