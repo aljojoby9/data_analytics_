@@ -1,0 +1,13 @@
+# Raw and generated data is reproducible from the scripts and too large for git
+data/*
+!data/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Power BI project: local cache and per-user settings (data is reloaded by Refresh)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix

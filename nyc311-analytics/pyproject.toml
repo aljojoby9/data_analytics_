@@ -1,0 +1,12 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["build_star_schema", "clean_311", "complaint_categories", "test_clean_311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
