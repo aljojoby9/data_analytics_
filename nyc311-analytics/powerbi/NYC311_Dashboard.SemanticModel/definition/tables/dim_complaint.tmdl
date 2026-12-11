@@ -1,0 +1,48 @@
+table dim_complaint
+	lineageTag: 1b104584-0e33-525a-9205-f21559ca1623
+
+	column complaint_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 42db44ec-5c27-5f68-b8e4-297e730b5c04
+		summarizeBy: none
+		sourceColumn: complaint_key
+
+	column complaint_category
+		dataType: string
+		lineageTag: 83450c1b-2b0f-5f10-868f-5a654a058521
+		summarizeBy: none
+		sourceColumn: complaint_category
+
+	column complaint_type
+		dataType: string
+		lineageTag: 3c9ca695-6952-5db7-819f-4d974ea6f00c
+		summarizeBy: none
+		sourceColumn: complaint_type
+
+	column descriptor
+		dataType: string
+		lineageTag: 8f3324c0-3c10-5ecc-9a9c-f8004851c725
+		summarizeBy: none
+		sourceColumn: descriptor
+
+	hierarchy 'Complaint Hierarchy'
+		lineageTag: ecd94dd0-1477-5ec3-83be-784c28a12973
+
+		level complaint_category
+			lineageTag: d2ee98df-25e3-5d1f-9374-6de1564ddb3e
+			column: complaint_category
+
+		level complaint_type
+			lineageTag: a618f17b-d390-5896-b248-f10890844b05
+			column: complaint_type
+
+		level descriptor
+			lineageTag: 397c0e96-1b26-5581-b16c-fe56367dd731
+			column: descriptor
+
+	partition dim_complaint = m
+		mode: import
+		source = LoadCsv("dim_complaint.csv", {{"complaint_key", Int64.Type}, {"complaint_category", type text}, {"complaint_type", type text}, {"descriptor", type text}})
+

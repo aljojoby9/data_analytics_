@@ -1,0 +1,144 @@
+table dim_date
+	lineageTag: bc670a51-68f3-564e-93d1-0b4f2f809cac
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 96d02f04-32e7-51a3-bfd1-cf909ff961b4
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: e45b5f2a-83e7-5f18-b1ef-8ddea9766c76
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: b1e8defd-a0a3-5544-b2c6-f5227a36c2fb
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: string
+		lineageTag: fe7b11ce-0511-5dde-aaca-8b874ec54dc3
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: c460075f-cb42-59c6-b19a-cb911d657f09
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column month_name
+		dataType: string
+		lineageTag: 34cc75f2-94e8-5827-bcab-7d96ecb08637
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+	column month_short
+		dataType: string
+		lineageTag: 78dbbb9a-bde2-5e9c-b056-14878b6e3359
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month_number
+
+	column year_month
+		dataType: string
+		lineageTag: b426f617-8cbe-5156-9c76-67b033bbb706
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column week_of_year
+		dataType: int64
+		formatString: 0
+		lineageTag: bf8f00c9-1253-5788-abb5-40ad4cabf30b
+		summarizeBy: none
+		sourceColumn: week_of_year
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 7cdf897e-546a-5a1c-baf1-eab23a49c015
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+	column weekday_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 58139550-a054-544e-8556-7d6ea613e079
+		summarizeBy: none
+		sourceColumn: weekday_number
+
+	column weekday_name
+		dataType: string
+		lineageTag: 887b1f7a-d167-5267-b77c-e2a6e734d4c3
+		summarizeBy: none
+		sourceColumn: weekday_name
+		sortByColumn: weekday_number
+
+	column weekday_short
+		dataType: string
+		lineageTag: 5581472f-b98b-5451-9fa7-722e3ecf3d44
+		summarizeBy: none
+		sourceColumn: weekday_short
+		sortByColumn: weekday_number
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: efbcd199-91b1-5cd4-8711-97306a9bc882
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column is_federal_holiday
+		dataType: boolean
+		lineageTag: 7e4d3447-04dd-5761-9830-41690bbf493a
+		summarizeBy: none
+		sourceColumn: is_federal_holiday
+
+	column season
+		dataType: string
+		lineageTag: 1961a029-b233-51cc-b925-8f5bde4f365a
+		summarizeBy: none
+		sourceColumn: season
+
+	column is_heat_season
+		dataType: boolean
+		lineageTag: 00e94d8e-e25f-5409-8551-6051020e1ffd
+		summarizeBy: none
+		sourceColumn: is_heat_season
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: ec331077-5255-58a4-8a0a-b77511b4377c
+
+		level year
+			lineageTag: ec4af65e-54f2-55ca-8cc7-1afd7304988a
+			column: year
+
+		level quarter
+			lineageTag: b84607d5-6e98-519c-acd3-d31e3d66c588
+			column: quarter
+
+		level month_name
+			lineageTag: ad4d438b-5cb1-5401-8936-ea09db699776
+			column: month_name
+
+		level date
+			lineageTag: 6544a90f-8c7e-5aff-bbd6-3d4db19fc61c
+			column: date
+
+	partition dim_date = m
+		mode: import
+		source = LoadCsv("dim_date.csv", {{"date_key", Int64.Type}, {"date", type date}, {"year", Int64.Type}, {"quarter", type text}, {"month_number", Int64.Type}, {"month_name", type text}, {"month_short", type text}, {"year_month", type text}, {"week_of_year", Int64.Type}, {"day_of_month", Int64.Type}, {"weekday_number", Int64.Type}, {"weekday_name", type text}, {"weekday_short", type text}, {"is_weekend", type logical}, {"is_federal_holiday", type logical}, {"season", type text}, {"is_heat_season", type logical}})
+

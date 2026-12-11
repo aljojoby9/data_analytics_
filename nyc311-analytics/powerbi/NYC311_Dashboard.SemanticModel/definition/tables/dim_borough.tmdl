@@ -1,0 +1,22 @@
+table dim_borough
+	lineageTag: df989fe2-42a4-545b-b371-8a68f9c2609f
+
+	column borough
+		dataType: string
+		isHidden
+		lineageTag: a7312b35-f132-52ef-8329-5e62a2bb3927
+		dataCategory: County
+		summarizeBy: none
+		sourceColumn: borough
+
+	column population_2020
+		dataType: int64
+		formatString: #,0
+		lineageTag: beab94d6-0d08-506b-8918-05be7899dc7e
+		summarizeBy: sum
+		sourceColumn: population_2020
+
+	partition dim_borough = m
+		mode: import
+		source = LoadCsv("dim_borough.csv", {{"borough", type text}, {"population_2020", Int64.Type}})
+

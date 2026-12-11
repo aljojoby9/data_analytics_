@@ -1,0 +1,228 @@
+table _Measures
+	lineageTag: 9f69b985-e303-57e9-be45-a09e089eef01
+
+	measure 'Total Requests' =
+			CALCULATE (
+			    COUNTROWS ( fact_service_requests ),
+			    fact_service_requests[is_bulk_submission] = FALSE ()
+			)
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: e1f9ce65-d54d-5f8b-8561-37c3cf568482
+
+	measure 'All Requests (incl. Bulk)' = COUNTROWS ( fact_service_requests )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: efd37420-47e5-5b44-ab76-280aa1dd560b
+
+	measure 'Bulk Submissions' =
+			CALCULATE (
+			    COUNTROWS ( fact_service_requests ),
+			    fact_service_requests[is_bulk_submission] = TRUE ()
+			)
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 78e2434e-2420-55d9-b483-bf67c8baaf7c
+
+	measure 'Bulk Share %' = DIVIDE ( [Bulk Submissions], [All Requests (incl. Bulk)] )
+		formatString: 0.0%
+		displayFolder: Volume
+		lineageTag: 4cf662a3-3432-5147-aab7-1f8b2b12ef8b
+
+	measure 'Avg Daily Requests' = AVERAGEX ( VALUES ( dim_date[date] ), [Total Requests] )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: d76eea4e-d2ca-5637-ab92-7af6ba98dc49
+
+	measure 'Requests per 1,000 Residents' =
+			VAR Population =
+			    CALCULATE (
+			        SUM ( dim_borough[population_2020] ),
+			        TREATAS ( VALUES ( dim_location[borough] ), dim_borough[borough] )
+			    )
+			RETURN
+			    DIVIDE ( [Total Requests], Population ) * 1000
+		formatString: #,0.0
+		displayFolder: Volume
+		lineageTag: 846612f4-7c4f-5cf3-a447-574a4c55f45e
+
+	measure 'Requests Prev Month' = CALCULATE ( [Total Requests], DATEADD ( dim_date[date], -1, MONTH ) )
+		formatString: #,0
+		displayFolder: Time intelligence
+		lineageTag: 418aa37c-0c05-5b54-a08b-e8db8a929234
+
+	measure 'Requests MoM %' = DIVIDE ( [Total Requests] - [Requests Prev Month], [Requests Prev Month] )
+		formatString: 0.0%
+		displayFolder: Time intelligence
+		lineageTag: 745eb773-bc09-5583-8082-3aabebabc747
+
+	measure 'Requests Running Total' =
+			CALCULATE (
+			    [Total Requests],
+			    FILTER ( ALL ( dim_date[date] ), dim_date[date] <= MAX ( dim_date[date] ) )
+			)
+		formatString: #,0
+		displayFolder: Time intelligence
+		lineageTag: b934da65-9a01-500c-98d2-922a20e5c24b
+
+	measure 'Requests Closed (by Close Date)' =
+			CALCULATE (
+			    [Total Requests],
+			    USERELATIONSHIP ( fact_service_requests[closed_date_key], dim_date[date_key] ),
+			    fact_service_requests[is_closed] = TRUE ()
+			)
+		formatString: #,0
+		displayFolder: Time intelligence
+		lineageTag: 48524775-d060-59c4-b788-bfdf1c52292c
+
+	measure 'Net Backlog Change' = [Total Requests] - [Requests Closed (by Close Date)]
+		formatString: #,0
+		displayFolder: Time intelligence
+		lineageTag: 79ec1747-2c59-5db0-bb55-929fa0b9520d
+
+	measure 'Closed Requests' = CALCULATE ( [Total Requests], fact_service_requests[is_closed] = TRUE () )
+		formatString: #,0
+		displayFolder: Resolution
+		lineageTag: 0e016519-deef-5aa5-838a-b82a7c2ba900
+
+	measure '% Closed' = DIVIDE ( [Closed Requests], [Total Requests] )
+		formatString: 0.0%
+		displayFolder: Resolution
+		lineageTag: e9a1aca0-8432-5443-b627-f0afd2021ce1
+
+	measure 'Median Resolution Hours' = MEDIAN ( fact_service_requests[resolution_hours] )
+		formatString: #,0.0
+		displayFolder: Resolution
+		lineageTag: aa211f24-8c0c-519d-9e3e-a69cd1afd993
+
+	measure 'Median Resolution Days' = DIVIDE ( [Median Resolution Hours], 24 )
+		formatString: #,0.0
+		displayFolder: Resolution
+		lineageTag: 3b8b2610-dcc2-5b5d-9e3e-791ba2264213
+
+	measure 'P90 Resolution Days' = DIVIDE ( PERCENTILE.INC ( fact_service_requests[resolution_hours], 0.9 ), 24 )
+		formatString: #,0.0
+		displayFolder: Resolution
+		lineageTag: cf0306c8-912e-5abd-8879-a9fb613e21ca
+
+	measure 'Measurable Requests' = COUNT ( fact_service_requests[resolution_hours] )
+		formatString: #,0
+		displayFolder: Resolution
+		lineageTag: 4a872a03-0e3a-58c1-8af4-00543800588b
+
+	measure '% Resolved Within 7 Days' =
+			DIVIDE (
+			    CALCULATE ( [Measurable Requests], fact_service_requests[resolution_hours] <= 168 ),
+			    [Measurable Requests]
+			)
+		formatString: 0.0%
+		displayFolder: Resolution
+		lineageTag: ce8e5bec-8cba-5f6b-97c5-dacbf8f3bdcf
+
+	measure '% Resolved Within 24 Hours' =
+			DIVIDE (
+			    CALCULATE ( [Measurable Requests], fact_service_requests[resolution_hours] <= 24 ),
+			    [Measurable Requests]
+			)
+		formatString: 0.0%
+		displayFolder: Resolution
+		lineageTag: 7e169874-4b7c-52a2-afd7-6222926bee67
+
+	measure 'Top Complaint Type' =
+			FIRSTNONBLANK (
+			    TOPN ( 1, VALUES ( dim_complaint[complaint_type] ), [Total Requests], DESC ),
+			    1
+			)
+		displayFolder: Ranking & labels
+		lineageTag: 0554eadc-180b-546e-9351-3875b9618ba6
+
+	measure 'Complaint Type Rank' = RANKX ( ALLSELECTED ( dim_complaint[complaint_type] ), [Total Requests], , DESC, DENSE )
+		formatString: #,0
+		displayFolder: Ranking & labels
+		lineageTag: d0b8c102-7bdf-55f5-9be5-7181b457dcb4
+
+	measure 'Agency Rank (Slowest)' = RANKX ( ALLSELECTED ( dim_agency[agency] ), [Median Resolution Hours], , DESC, DENSE )
+		formatString: #,0
+		displayFolder: Ranking & labels
+		lineageTag: 7a41c1f6-edd0-59e6-84b9-6e2a1bf852b0
+
+	measure 'Dynamic Title' =
+			"311 Requests — "
+			    & IF (
+			        ISFILTERED ( dim_location[borough] ),
+			        CONCATENATEX ( VALUES ( dim_location[borough] ), dim_location[borough], ", " ),
+			        "All Boroughs"
+			    )
+		displayFolder: Ranking & labels
+		lineageTag: 60b1623a-f38e-5304-b07a-42d15b236dc6
+
+	measure 'Auto-Closed Requests' = CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[is_auto_closed] = TRUE () )
+		formatString: #,0
+		displayFolder: Data quality page
+		lineageTag: 1afbbff7-aa03-51d1-ba07-5254ba650f64
+
+	measure 'Closed Before Created' = CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[is_closed_before_created] = TRUE () )
+		formatString: #,0
+		displayFolder: Data quality page
+		lineageTag: cf66b44a-b243-5c23-8e30-981be250abc0
+
+	measure 'Stale Closures' = CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[is_stale_closure] = TRUE () )
+		formatString: #,0
+		displayFolder: Data quality page
+		lineageTag: 7aebb91b-2402-585a-ac3b-ccf47675d176
+
+	measure 'Status Inconsistencies' = CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[is_status_inconsistent] = TRUE () )
+		formatString: #,0
+		displayFolder: Data quality page
+		lineageTag: 2f66a86d-7798-5b2d-9f5e-0f3acb8c2049
+
+	measure 'Boroughs Inferred From ZIP' = CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[borough_was_inferred] = TRUE () )
+		formatString: #,0
+		displayFolder: Data quality page
+		lineageTag: 28f4f97d-7bd0-58d3-a0a7-8fcfad6e09ef
+
+	measure '% Rows With Any Quality Flag' =
+			DIVIDE (
+			    CALCULATE (
+			        COUNTROWS ( fact_service_requests ),
+			        FILTER (
+			            fact_service_requests,
+			            fact_service_requests[is_bulk_submission]
+			                || fact_service_requests[is_auto_closed]
+			                || fact_service_requests[is_closed_before_created]
+			                || fact_service_requests[is_stale_closure]
+			                || fact_service_requests[is_status_inconsistent]
+			        )
+			    ),
+			    [All Requests (incl. Bulk)]
+			)
+		formatString: 0.0%
+		displayFolder: Data quality page
+		lineageTag: 87b6f0a6-59cb-5d67-9869-255b00e9d272
+
+	measure 'Requests (Top 10 Complaint Types)' = IF ( [Complaint Type Rank] <= 10, [Total Requests] )
+		formatString: #,0
+		displayFolder: Ranking & labels
+		lineageTag: 45743259-b3a8-59e0-9298-8d627807f021
+
+	measure 'Heat/Hot Water Requests' = CALCULATE ( [Total Requests], dim_complaint[complaint_type] = "Heat/Hot Water" )
+		formatString: #,0
+		displayFolder: Focus areas
+		lineageTag: 77e5d7b3-9f11-57b2-bdbe-5183d16f75da
+
+	measure 'Noise Requests' = CALCULATE ( [Total Requests], dim_complaint[complaint_category] = "Noise" )
+		formatString: #,0
+		displayFolder: Focus areas
+		lineageTag: e7c0321f-86ac-5e0d-ab84-cfa6691eaa2d
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: bd18fed6-b898-56e9-97c9-44ea593fee65
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})
+

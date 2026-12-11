@@ -1,0 +1,33 @@
+relationship f4c3d9a2-d088-56e9-8d52-3406d349762e
+	fromColumn: fact_service_requests.created_date_key
+	toColumn: dim_date.date_key
+
+relationship 53bfe29a-264c-59a0-a687-b35527803735
+	isActive: false
+	fromColumn: fact_service_requests.closed_date_key
+	toColumn: dim_date.date_key
+
+relationship 4685bdf2-8ccb-5155-bda0-efeb8669ee6d
+	fromColumn: fact_service_requests.complaint_key
+	toColumn: dim_complaint.complaint_key
+
+relationship 9e92bb80-1924-556f-b9b3-df1f113515b1
+	fromColumn: fact_service_requests.agency_key
+	toColumn: dim_agency.agency_key
+
+relationship 2bc3aa99-1462-5092-a647-61ca16f723ed
+	fromColumn: fact_service_requests.location_key
+	toColumn: dim_location.location_key
+
+relationship 1449aedf-215c-5437-8808-857c24b1b314
+	fromColumn: fact_service_requests.location_type_key
+	toColumn: dim_location_type.location_type_key
+
+relationship 0dad57a0-3c2d-505a-a8bf-af31c2480d0a
+	fromColumn: fact_service_requests.channel_key
+	toColumn: dim_channel.channel_key
+
+relationship 03f74a31-be66-58ee-871d-3b3c4221646a
+	fromColumn: dim_location.borough
+	toColumn: dim_borough.borough
+

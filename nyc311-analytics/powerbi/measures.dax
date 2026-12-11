@@ -1,0 +1,167 @@
+// DAX measures for the NYC 311 report.
+// Create a blank table named "_Measures" (Enter Data -> one empty column) and add each measure to it,
+// so measures live in one place instead of being scattered across tables.
+//
+// Convention: every volume/time measure EXCLUDES bulk submissions by default.
+// Use [All Requests (incl. Bulk)] only on the Data Quality page.
+
+// ---------------------------------------------------------------- Volume
+
+Total Requests =
+CALCULATE (
+    COUNTROWS ( fact_service_requests ),
+    fact_service_requests[is_bulk_submission] = FALSE ()
+)
+
+All Requests (incl. Bulk) =
+COUNTROWS ( fact_service_requests )
+
+Bulk Submissions =
+CALCULATE (
+    COUNTROWS ( fact_service_requests ),
+    fact_service_requests[is_bulk_submission] = TRUE ()
+)
+
+Bulk Share % =
+DIVIDE ( [Bulk Submissions], [All Requests (incl. Bulk)] )
+
+Avg Daily Requests =
+AVERAGEX ( VALUES ( dim_date[date] ), [Total Requests] )
+
+// dim_borough filters dim_location, not the other way round, so a borough on a chart axis would
+// otherwise divide by the whole city's population. TREATAS applies the boroughs in context explicitly.
+Requests per 1,000 Residents =
+VAR Population =
+    CALCULATE (
+        SUM ( dim_borough[population_2020] ),
+        TREATAS ( VALUES ( dim_location[borough] ), dim_borough[borough] )
+    )
+RETURN
+    DIVIDE ( [Total Requests], Population ) * 1000
+
+// ---------------------------------------------------------------- Time intelligence
+// Requires dim_date to be marked as a date table (Table tools -> Mark as date table -> dim_date[date]).
+
+Requests Prev Month =
+CALCULATE ( [Total Requests], DATEADD ( dim_date[date], -1, MONTH ) )
+
+Requests MoM % =
+DIVIDE ( [Total Requests] - [Requests Prev Month], [Requests Prev Month] )
+
+Requests Running Total =
+CALCULATE (
+    [Total Requests],
+    FILTER ( ALL ( dim_date[date] ), dim_date[date] <= MAX ( dim_date[date] ) )
+)
+
+// Closed date is an inactive relationship: activate it to count requests by the day they were CLOSED.
+Requests Closed (by Close Date) =
+CALCULATE (
+    [Total Requests],
+    USERELATIONSHIP ( fact_service_requests[closed_date_key], dim_date[date_key] ),
+    fact_service_requests[is_closed] = TRUE ()
+)
+
+Net Backlog Change =
+[Total Requests] - [Requests Closed (by Close Date)]
+
+// ---------------------------------------------------------------- Resolution
+// resolution_hours is already blank for open, auto-closed, stale and bulk rows,
+// so these measures need no extra filters.
+
+Closed Requests =
+CALCULATE ( [Total Requests], fact_service_requests[is_closed] = TRUE () )
+
+% Closed =
+DIVIDE ( [Closed Requests], [Total Requests] )
+
+Median Resolution Hours =
+MEDIAN ( fact_service_requests[resolution_hours] )
+
+Median Resolution Days =
+DIVIDE ( [Median Resolution Hours], 24 )
+
+P90 Resolution Days =
+DIVIDE ( PERCENTILE.INC ( fact_service_requests[resolution_hours], 0.9 ), 24 )
+
+Measurable Requests =
+COUNT ( fact_service_requests[resolution_hours] )
+
+% Resolved Within 7 Days =
+DIVIDE (
+    CALCULATE ( [Measurable Requests], fact_service_requests[resolution_hours] <= 168 ),
+    [Measurable Requests]
+)
+
+% Resolved Within 24 Hours =
+DIVIDE (
+    CALCULATE ( [Measurable Requests], fact_service_requests[resolution_hours] <= 24 ),
+    [Measurable Requests]
+)
+
+// ---------------------------------------------------------------- Ranking & labels
+
+Top Complaint Type =
+FIRSTNONBLANK (
+    TOPN ( 1, VALUES ( dim_complaint[complaint_type] ), [Total Requests], DESC ),
+    1
+)
+
+Complaint Type Rank =
+RANKX ( ALLSELECTED ( dim_complaint[complaint_type] ), [Total Requests], , DESC, DENSE )
+
+// Blank outside the top 10, so any visual using it shows only the 10 biggest complaint types.
+Requests (Top 10 Complaint Types) =
+IF ( [Complaint Type Rank] <= 10, [Total Requests] )
+
+Agency Rank (Slowest) =
+RANKX ( ALLSELECTED ( dim_agency[agency] ), [Median Resolution Hours], , DESC, DENSE )
+
+Dynamic Title =
+"311 Requests — "
+    & IF (
+        ISFILTERED ( dim_location[borough] ),
+        CONCATENATEX ( VALUES ( dim_location[borough] ), dim_location[borough], ", " ),
+        "All Boroughs"
+    )
+
+// ---------------------------------------------------------------- Focus areas
+
+Heat/Hot Water Requests =
+CALCULATE ( [Total Requests], dim_complaint[complaint_type] = "Heat/Hot Water" )
+
+Noise Requests =
+CALCULATE ( [Total Requests], dim_complaint[complaint_category] = "Noise" )
+
+// ---------------------------------------------------------------- Data quality page
+
+Auto-Closed Requests =
+CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[is_auto_closed] = TRUE () )
+
+Closed Before Created =
+CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[is_closed_before_created] = TRUE () )
+
+Stale Closures =
+CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[is_stale_closure] = TRUE () )
+
+Status Inconsistencies =
+CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[is_status_inconsistent] = TRUE () )
+
+Boroughs Inferred From ZIP =
+CALCULATE ( COUNTROWS ( fact_service_requests ), fact_service_requests[borough_was_inferred] = TRUE () )
+
+% Rows With Any Quality Flag =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( fact_service_requests ),
+        FILTER (
+            fact_service_requests,
+            fact_service_requests[is_bulk_submission]
+                || fact_service_requests[is_auto_closed]
+                || fact_service_requests[is_closed_before_created]
+                || fact_service_requests[is_stale_closure]
+                || fact_service_requests[is_status_inconsistent]
+        )
+    ),
+    [All Requests (incl. Bulk)]
+)

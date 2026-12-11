@@ -1,0 +1,22 @@
+expression DataFolder = "C:\path\to\nyc311-analytics\data\model\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6b52dc66-2844-5516-8d18-d2e6a7005db0
+
+	annotation PBI_ResultType = Text
+
+expression LoadCsv =
+		(fileName as text, columnTypes as list) as table =>
+		let
+		    Source = Csv.Document(
+		        File.Contents(DataFolder & fileName),
+		        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+		    ),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    // Empty CSV fields arrive as "", which would become type-conversion errors instead of blanks.
+		    EmptyAsNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+		    Typed = Table.TransformColumnTypes(EmptyAsNull, columnTypes, "en-US")
+		in
+		    Typed
+	lineageTag: 8e1b14cd-0b41-50f7-99dc-44a6de7d0864
+
+	annotation PBI_ResultType = Function
+

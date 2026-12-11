@@ -1,0 +1,21 @@
+table dim_channel
+	lineageTag: 903f97e2-0ee6-536e-8e89-7b92545c9c59
+
+	column channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8ef1f69f-91cb-5606-b414-3bda306504e1
+		summarizeBy: none
+		sourceColumn: channel_key
+
+	column channel
+		dataType: string
+		lineageTag: a98f29a3-ff00-5fff-81c0-a9122a8fb958
+		summarizeBy: none
+		sourceColumn: channel
+
+	partition dim_channel = m
+		mode: import
+		source = LoadCsv("dim_channel.csv", {{"channel_key", Int64.Type}, {"channel", type text}})
+

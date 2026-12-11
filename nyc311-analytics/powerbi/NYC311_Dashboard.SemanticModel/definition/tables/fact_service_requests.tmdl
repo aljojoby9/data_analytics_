@@ -1,0 +1,155 @@
+table fact_service_requests
+	lineageTag: 43e7a34e-d8d0-5460-81bd-9519435270f4
+
+	column unique_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c0701a5a-eec9-508d-a47c-b40fab395b24
+		summarizeBy: none
+		sourceColumn: unique_key
+
+	column created_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0202672a-4eaf-5f9b-a9f6-f9da24824d88
+		summarizeBy: none
+		sourceColumn: created_date_key
+
+	column created_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 86e35d9a-aa4b-54d2-9e86-faf08817f074
+		summarizeBy: none
+		sourceColumn: created_hour
+
+	column closed_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 22f4fe7c-a713-52ef-b44a-16c8285c4905
+		summarizeBy: none
+		sourceColumn: closed_date_key
+
+	column complaint_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 68e9e970-d12f-51c5-a52e-47d29c3be8f4
+		summarizeBy: none
+		sourceColumn: complaint_key
+
+	column agency_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f1aa4201-3e7a-5511-9ce6-94a3130b1d05
+		summarizeBy: none
+		sourceColumn: agency_key
+
+	column location_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b027dd72-94da-50c7-9e29-8bcaf3bdb1c0
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column location_type_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5912c20a-5e70-5076-af9b-baf4c7df4369
+		summarizeBy: none
+		sourceColumn: location_type_key
+
+	column channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5e7edd30-ea7a-569a-b377-d2208a8d9ad0
+		summarizeBy: none
+		sourceColumn: channel_key
+
+	column status
+		dataType: string
+		lineageTag: 0bfaf836-59d0-5522-a1cd-83ab04d77b75
+		summarizeBy: none
+		sourceColumn: status
+
+	column is_closed
+		dataType: boolean
+		lineageTag: 1af59908-6530-5366-8ab9-a6b61ef4f2bb
+		summarizeBy: none
+		sourceColumn: is_closed
+
+	column resolution_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f8d587ba-e7b1-5c38-9b64-458d60c167b6
+		summarizeBy: none
+		sourceColumn: resolution_hours
+
+	column resolution_bucket
+		dataType: string
+		lineageTag: 10431987-5676-580e-984a-926a78eed8e8
+		summarizeBy: none
+		sourceColumn: resolution_bucket
+
+	column latitude
+		dataType: double
+		formatString: 0.000000
+		lineageTag: 58d8536d-01e4-50df-bec2-d325fd9ebb02
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		formatString: 0.000000
+		lineageTag: 13726923-eac0-59df-8f87-5c4b7bf8feac
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column is_bulk_submission
+		dataType: boolean
+		lineageTag: a4ed7712-0c47-5524-be70-9cbeb062e3b3
+		summarizeBy: none
+		sourceColumn: is_bulk_submission
+
+	column is_auto_closed
+		dataType: boolean
+		lineageTag: e75e929a-ff92-5f7b-bee4-aacb6cbbeda8
+		summarizeBy: none
+		sourceColumn: is_auto_closed
+
+	column is_closed_before_created
+		dataType: boolean
+		lineageTag: ff294935-edad-5457-9548-0afa3317432f
+		summarizeBy: none
+		sourceColumn: is_closed_before_created
+
+	column is_stale_closure
+		dataType: boolean
+		lineageTag: adaf252f-589c-58d1-a463-4defd9695100
+		summarizeBy: none
+		sourceColumn: is_stale_closure
+
+	column is_status_inconsistent
+		dataType: boolean
+		lineageTag: 9dfcec19-0698-5c0b-9a01-8573626565c1
+		summarizeBy: none
+		sourceColumn: is_status_inconsistent
+
+	column borough_was_inferred
+		dataType: boolean
+		lineageTag: b52f3224-7cdf-56e7-8c4c-0024b6ce7c0a
+		summarizeBy: none
+		sourceColumn: borough_was_inferred
+
+	partition fact_service_requests = m
+		mode: import
+		source = LoadCsv("fact_service_requests.csv", {{"unique_key", Int64.Type}, {"created_date_key", Int64.Type}, {"created_hour", Int64.Type}, {"closed_date_key", Int64.Type}, {"complaint_key", Int64.Type}, {"agency_key", Int64.Type}, {"location_key", Int64.Type}, {"location_type_key", Int64.Type}, {"channel_key", Int64.Type}, {"status", type text}, {"is_closed", type logical}, {"resolution_hours", type number}, {"resolution_bucket", type text}, {"latitude", type number}, {"longitude", type number}, {"is_bulk_submission", type logical}, {"is_auto_closed", type logical}, {"is_closed_before_created", type logical}, {"is_stale_closure", type logical}, {"is_status_inconsistent", type logical}, {"borough_was_inferred", type logical}})
+

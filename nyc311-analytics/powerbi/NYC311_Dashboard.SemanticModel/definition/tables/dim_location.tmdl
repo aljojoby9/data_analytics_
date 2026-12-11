@@ -1,0 +1,62 @@
+table dim_location
+	lineageTag: f9c703ff-53ab-5bba-8492-02c29421e67e
+
+	column location_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 81c08ca2-f439-5bf0-94eb-a8aa69a58e77
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column borough
+		dataType: string
+		lineageTag: e3346dc5-d77f-56ed-9705-2ad91ccfd624
+		dataCategory: County
+		summarizeBy: none
+		sourceColumn: borough
+
+	column community_board
+		dataType: string
+		lineageTag: 3d4f4beb-0925-51e4-bf0d-85baddf5586b
+		summarizeBy: none
+		sourceColumn: community_board
+
+	column incident_zip
+		dataType: string
+		lineageTag: 0dd2a8ea-48a9-55a8-86c0-152581dc9d47
+		dataCategory: PostalCode
+		summarizeBy: none
+		sourceColumn: incident_zip
+
+	column council_district
+		dataType: string
+		lineageTag: b36a73cf-5f2e-50f3-a7ff-fe99813b264d
+		summarizeBy: none
+		sourceColumn: council_district
+
+	column police_precinct
+		dataType: string
+		lineageTag: a0edd7dc-713a-559b-b93c-d193f84a3465
+		summarizeBy: none
+		sourceColumn: police_precinct
+
+	hierarchy 'Location Hierarchy'
+		lineageTag: 45e63ef3-52f6-5078-acac-50983b911dd7
+
+		level borough
+			lineageTag: cd2ed783-2bd4-55ab-9af8-c83dc21b7860
+			column: borough
+
+		level community_board
+			lineageTag: 2b70f2e4-252a-5baa-865b-6aca272c2ac8
+			column: community_board
+
+		level incident_zip
+			lineageTag: bce46fe7-0b86-5fed-ba82-ac25a6e3e0f6
+			column: incident_zip
+
+	partition dim_location = m
+		mode: import
+		source = LoadCsv("dim_location.csv", {{"location_key", Int64.Type}, {"borough", type text}, {"community_board", type text}, {"incident_zip", type text}, {"council_district", type text}, {"police_precinct", type text}})
+

@@ -1,0 +1,27 @@
+table dim_agency
+	lineageTag: 5539c1d6-02b6-5713-ab08-89abf5f57b17
+
+	column agency_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f456868d-adc9-5484-ad72-886cff25e926
+		summarizeBy: none
+		sourceColumn: agency_key
+
+	column agency
+		dataType: string
+		lineageTag: 30e81e55-d02e-55f0-8c46-23a5a4f12294
+		summarizeBy: none
+		sourceColumn: agency
+
+	column agency_name
+		dataType: string
+		lineageTag: 1c250e09-d12e-595d-ada4-df0b3063010a
+		summarizeBy: none
+		sourceColumn: agency_name
+
+	partition dim_agency = m
+		mode: import
+		source = LoadCsv("dim_agency.csv", {{"agency_key", Int64.Type}, {"agency", type text}, {"agency_name", type text}})
+

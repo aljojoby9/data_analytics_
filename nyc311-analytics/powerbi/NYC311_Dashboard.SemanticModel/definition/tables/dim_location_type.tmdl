@@ -1,0 +1,38 @@
+table dim_location_type
+	lineageTag: 2c3bf2ad-4e36-58e4-83d0-fb98fdea4020
+
+	column location_type_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: defaf371-6e2a-5817-ab86-c88d2e4538f4
+		summarizeBy: none
+		sourceColumn: location_type_key
+
+	column location_group
+		dataType: string
+		lineageTag: 79e1d02a-8171-5f16-bca3-d4db1590fc1a
+		summarizeBy: none
+		sourceColumn: location_group
+
+	column location_type
+		dataType: string
+		lineageTag: 935ecd5e-2af2-583f-b18b-b9814f916a83
+		summarizeBy: none
+		sourceColumn: location_type
+
+	hierarchy 'Location Type Hierarchy'
+		lineageTag: c06e4dfc-16ba-51b1-a5c5-29c70b5c7298
+
+		level location_group
+			lineageTag: c7f28e61-0d72-5ca6-af1b-93e1ceff36ea
+			column: location_group
+
+		level location_type
+			lineageTag: de2a17a6-7aa7-5abc-bb03-1d7d0043047b
+			column: location_type
+
+	partition dim_location_type = m
+		mode: import
+		source = LoadCsv("dim_location_type.csv", {{"location_type_key", Int64.Type}, {"location_group", type text}, {"location_type", type text}})
+

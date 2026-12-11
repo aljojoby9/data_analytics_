@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NYC311_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a40edda9-5ab1-479d-b2ac-f831e3a63268"
+  }
+}
